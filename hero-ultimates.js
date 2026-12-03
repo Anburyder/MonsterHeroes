@@ -89,8 +89,8 @@
   // Apply temporary laugh modifiers and permanent (this battle) Rage attack stacks.
   const formerDamage=Battle.damage;
   Battle.damage=(actor,target,move)=>{
-    const offense=effectActive(actor,'ultimateLaughBuffUntil')?1.25:effectActive(actor,'ultimateLaughDebuffUntil')?.8:1;
-    const defense=effectActive(target,'ultimateLaughBuffUntil')?.8:1;
+    const offense=effectActive(actor,'ultimateLaughBuffUntil')?1.25:effectActive(actor,'ultimateLaughDebuffUntil')?0.8:1;
+    const defense=effectActive(target,'ultimateLaughBuffUntil')?0.8:1;
     const rageBoost=activeFor(actor)&&classId()==='beastTamer'?1+.05*clamp(actor.rage||0,0,maxRage):1;
     const modifiedActor={...actor,attack:actor.attack*offense*rageBoost,specialAttack:actor.specialAttack*offense};
     const modifiedTarget={...target,defense:target.defense*defense,specialDefense:target.specialDefense*defense};
@@ -98,7 +98,7 @@
   };
   const formerSpeed=Battle.speed;
   Battle.speed=unit=>{
-    const factor=effectActive(unit,'ultimateLaughBuffUntil')?1.25:effectActive(unit,'ultimateLaughDebuffUntil')?.8:1;
+    const factor=effectActive(unit,'ultimateLaughBuffUntil')?1.25:effectActive(unit,'ultimateLaughDebuffUntil')?0.8:1;
     return formerSpeed(unit)*factor;
   };
 
@@ -116,8 +116,7 @@
       onImpact();
       if(!s||Battle.state!==s||!hero)return;
       if(actor===hero&&move?.power>0&&!move.heroUltimate){
-        const affected=Battle.targets(actor,move,target);
-        const successful=affected.some(u=>(before.get(u.id)||0)>u.hp);
+        const successful=participants.some(u=>u.enemy&&(before.get(u.id)||0)>u.hp);
         if(successful)hero.ultimateCharge=clamp(hero.ultimateCharge+chargePerHit,0,maxCharge);
       }
       if(classId()==='beastTamer'&&actor!==hero&&(before.get(hero.id)||0)>hero.hp){
